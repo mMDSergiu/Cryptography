@@ -1,0 +1,90 @@
+
+==================== 1. Create the Certification Authority (CA) ====================
+[1] Generating the CA private key (RSA, 4096 bits)...
+[2] Creating the self-signed CA certificate (valid 3650 days = 10 years)...
+[3] Creating the (empty) certificate revocation list...
+CA ready: pki/ca/ca.key, pki/ca/ca.crt, pki/ca/crl.pem
+subject=C = MD, O = UTM FAF-242, CN = FAF-242 Root CA
+issuer=C = MD, O = UTM FAF-242, CN = FAF-242 Root CA
+notBefore=Dec  1 10:13:13 2026 GMT
+notAfter=Nov 28 10:13:13 2036 GMT
+RSA Public-Key: (4096 bit)
+Signature Algorithm: sha256WithRSAEncryption
+
+==================== 2. Issue keys and certificates for two users: alice and bob ====================
+[1] Generating the private key of 'alice' (RSA, 2048 bits)...
+[2] Creating the certificate signing request (CSR)...
+[3] The CA signs the request -> certificate valid 365 days...
+Issued: pki/users/alice/alice.key (private key) and pki/users/alice/alice.crt (certificate)
+serial=1000
+subject=C = MD, O = UTM FAF-242, CN = alice
+notBefore=Dec  1 10:13:14 2026 GMT
+notAfter=Dec  1 10:13:14 2027 GMT
+[1] Generating the private key of 'bob' (RSA, 2048 bits)...
+[2] Creating the certificate signing request (CSR)...
+[3] The CA signs the request -> certificate valid 365 days...
+Issued: pki/users/bob/bob.key (private key) and pki/users/bob/bob.crt (certificate)
+serial=1001
+subject=C = MD, O = UTM FAF-242, CN = bob
+notBefore=Dec  1 10:13:14 2026 GMT
+notAfter=Dec  1 10:13:14 2027 GMT
+subject=C = MD, O = UTM FAF-242, CN = alice
+issuer=C = MD, O = UTM FAF-242, CN = FAF-242 Root CA
+notBefore=Dec  1 10:13:14 2026 GMT
+notAfter=Dec  1 10:13:14 2027 GMT
+RSA Public-Key: (2048 bit)
+Signature Algorithm: sha256WithRSAEncryption
+Status  Expires(YYMMDD)  Serial  Subject
+  V     271201    1000    /C=MD/O=UTM FAF-242/CN=alice
+  V     271201    1001    /C=MD/O=UTM FAF-242/CN=bob
+
+==================== 3. Alice signs a document ====================
+Laboratory work no. 5 - PKI. This document is signed by Alice.
+File signed by 'alice' (RSA + SHA-256). Signature: document.txt.alice.sig
+
+==================== 4. Anyone (e.g. Bob) verifies Alice's signature ====================
+[1] Checking the certificate of 'alice' (issued by our CA? expired? revoked?):
+pki/users/alice/alice.crt: OK
+[2] Checking the signature with the public key from the certificate:
+Verified OK
+RESULT: VALID - the file was signed by 'alice' and was not modified.
+
+==================== 5. The document is modified -> the signature is no longer valid ====================
+[1] Checking the certificate of 'alice' (issued by our CA? expired? revoked?):
+pki/users/alice/alice.crt: OK
+[2] Checking the signature with the public key from the certificate:
+Verification Failure
+RESULT: INVALID - the file was modified or the signature does not belong to 'alice'.
+
+==================== 6. The signature does not belong to Bob ====================
+[1] Checking the certificate of 'bob' (issued by our CA? expired? revoked?):
+pki/users/bob/bob.crt: OK
+[2] Checking the signature with the public key from the certificate:
+Verification Failure
+RESULT: INVALID - the file was modified or the signature does not belong to 'bob'.
+
+==================== 7. The CA revokes Alice's certificate ====================
+[1] Revoking the certificate of 'alice'...
+Revoking Certificate 1000.
+[2] Publishing the new certificate revocation list (CRL)...
+    Serial Number: 1000
+        Revocation Date: Dec  1 10:13:17 2026 GMT
+Status  Expires(YYMMDD)  Serial  Subject
+  R     271201    1000    /C=MD/O=UTM FAF-242/CN=alice
+  V     271201    1001    /C=MD/O=UTM FAF-242/CN=bob
+
+==================== 8. After revocation: verification fails and Alice cannot sign anymore ====================
+[1] Checking the certificate of 'alice' (issued by our CA? expired? revoked?):
+error pki/users/alice/alice.crt: verification failed
+C = MD, O = UTM FAF-242, CN = alice
+error 23 at 0 depth lookup: certificate revoked
+RESULT: INVALID - the certificate of 'alice' is not trusted (revoked or not issued by the CA).
+Refused: the certificate of 'alice' is revoked or invalid, 'alice' cannot sign anymore.
+
+==================== 9. Bob is still valid and can sign ====================
+File signed by 'bob' (RSA + SHA-256). Signature: document.txt.bob.sig
+[1] Checking the certificate of 'bob' (issued by our CA? expired? revoked?):
+pki/users/bob/bob.crt: OK
+[2] Checking the signature with the public key from the certificate:
+Verified OK
+RESULT: VALID - the file was signed by 'bob' and was not modified.
